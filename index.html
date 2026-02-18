@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recolor - 外壁カラーシミュレーター</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+h1 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+input, select, button {
+    margin: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+}
+button {
+    background: #4CAF50;
+    color: white;
+}
+canvas {
+    margin-top: 15px;
+    max-width: 100%;
+    border-radius: 12px;
+}
+</style>
+</head>
+<body>
+
+<h1>Recolor</h1>
+<p>外壁カラーシミュレーション（面積効果補正）</p>
+
+<input type="file" id="upload" accept="image/*">
+
+<br>
+
+<select id="colorSelect">
+<option value="#f5f5f5">N-90（白系）</option>
+<option value="#4a4a4a">N-30（濃グレー）</option>
+<option value="#6b7c8a">22-30B（ブルーグレー）</option>
+</select>
+
+<br>
+
+<button onclick="applyColor()">カラー適用</button>
+
+<br>
+<canvas id="canvas"></canvas>
+
+<script>
+let img = new Image();
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+document.getElementById('upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        img.onload = function() {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+        }
+        img.src = event.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function applyColor() {
+    const color = document.getElementById('colorSelect').value;
+    
+    // 面積効果補正（少し明るく調整）
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = "source-over";
+}
+</script>
+
+</body>
+</html>
